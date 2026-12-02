@@ -8,7 +8,7 @@ Runs only on `*.webflow.io` with `?tune` in the address, never on a production d
 `BRIEF.md` (Michael's brief) · `SCOPE.md` · `ROADMAP.md` · `DECISIONS.md` · `STATUS.md` · rules for agents in `AGENTS.md`.
 
 ## Trying it (milestone 1, not yet tested on a real staged site)
-1. Load `src/tuner.js` on a staged page, for example as a script in the page's footer code. For a quick test, paste it into the browser console.
+1. Load `src/tuner.js` on a staged page through the loader in `docs/loading.md` (served from jsDelivr, pinned to a commit). For a quick test, paste the file into the browser console.
 2. Open the page with `?tune` added (`?tune=<collection>` to name the collection; the default is `tuning`).
 3. Pick a mode, move a slider. Resize the window to see each breakpoint.
 
