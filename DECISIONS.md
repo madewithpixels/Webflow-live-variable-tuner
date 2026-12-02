@@ -53,3 +53,12 @@ One injected `<style>` block holds one `@media` rule per Webflow breakpoint (192
 **Date:** 2 December 2026
 Webflow's chain: Base feeds 1280+, which feeds 1440+, which feeds 1920+; Base also feeds Tablet, which feeds Mobile (L), which feeds Mobile. A mode with no value of its own takes its parent's. The panel treats a mode as having its own value when its published value differs from its parent's; where the published values haven't been read, it assumes every mode inherits.
 **Rationale:** matches how Webflow itself cascades modes; the "differs from its parent" test is a heuristic and can be wrong when a mode deliberately sets the same value as its parent.
+
+## D-008 · Overrides go on `html` as well as `html body`
+**Status:** Accepted
+**Qualifier:** technical — settled by Claude (Cowork), 2 December 2026, under D-096 (boss); Michael can reopen it. Supersedes the selector part of D-006 (D-006's breakpoints stand).
+**Date:** 2 December 2026
+**Source:** Michael's first test on the madewithpixels staging site, 2 December 2026: sliders for two folio variables had no effect. The site's `MWP.tune` reads each variable from `<html>`, so body-only overrides were invisible to scripts.
+The injected rule is `html, html body { … !important }` inside each breakpoint's media query.
+**Rationale:** CSS that uses a variable still sees the body value (Webflow's own per-mode values sit on `<body>`); scripts that read `<html>` now see the override too, per breakpoint, the next time they read.
+**Consequence:** a script that reads once at load still needs a reload (the panel's Reload button). This makes part of R-008 reachable without changing the site's reader first; the reader change is still needed for the *published* per-mode values to reach scripts.

@@ -7,6 +7,14 @@
 - Look at the first draft on a staged site (steps below), and tell me what to change.
 - Commit when you want to: nothing is committed (the Cowork shell can't commit safely here).
 
+## 2 December 2026 (night) — Claude (Cowork) with Michael — First test: folio sliders did nothing (R-003, R-008)
+- **What you saw:** on your staging site the folio row opacity and folio fold height sliders left the page at 100%. (You've since set the opacity to 100 in Webflow.)
+- **Likely cause:** your site's `MWP.tune` reads each variable from `<html>` (checked in the site-head snapshot of 25 November, line 98). My panel only overrode `<body>`, so a script reading `<html>` never saw the sliders. A script that reads once at load would also ignore live changes.
+- **Changed:** the panel now overrides `html` as well as `html body` (D-008). After each slider move the status line shows what the panel set and what `body` and `html` actually report, so you can see whether the page took it. A **Reload** button re-runs the page with your saved changes from the start, for scripts that read once.
+- **Not confirmed:** I couldn't find those two folio variables in the glossary or the 25 November snapshots, so I don't know whether the folio code reads them in a script or in CSS. If a slider still does nothing after Reload, the status line will say whether `body` and `html` took the value; send me that line.
+- **Checked how:** syntax check only. Not run again in a browser.
+- **Needs Michael:** reload the tuner on staging (paste the new `src/tuner.js` into the console again), try the folio fold height slider, then press Reload, and tell me what the status line says.
+
 ## 2 December 2026 (evening) — Claude (Cowork) with Michael — Project docs set up, first draft of the panel (R-001 to R-007)
 - **Changed:** this repo had nothing in it. I added the boss working practice: `AGENTS.md`, `CLAUDE.md`, `SCOPE.md`, `ROADMAP.md` (R-001 to R-009), `DECISIONS.md` (D-001 to D-007), this file, and `BRIEF.md` (your brief, unedited). I also wrote `src/tuner.js` and a short `README.md`.
 - **What the draft does:** the guard (staging host plus `?tune`, not in a frame); finds the variables from the page; a mode switcher including "the mode I'm in now"; sliders and number boxes with units from the names; one injected style block with a media query per Webflow breakpoint; modes without their own value follow their parent; "Copy changes" as JSON per mode; "Keep changes on refresh"; "Read published values" using hidden same-origin frames at each breakpoint width; a pop-out window (Chrome's Picture-in-Picture where there is one, a pop-up otherwise).

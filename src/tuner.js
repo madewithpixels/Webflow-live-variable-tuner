@@ -258,7 +258,7 @@
       var q = [];
       if (m.min !== null) q.push('(min-width:' + m.min + 'px)');
       if (m.max !== null) q.push('(max-width:' + m.max + 'px)');
-      css += '@media ' + (q.join(' and ') || 'all') + '{html body{' + decl + '}}\n';
+      css += '@media ' + (q.join(' and ') || 'all') + '{html,html body{' + decl + '}}\n';
     });
     styleEl.textContent = css;
   }
@@ -375,10 +375,11 @@
     var bCopy = el('button', { text: 'Copy changes' });
     var bRead = el('button', { text: 'Read published values' });
     var bReset = el('button', { text: 'Reset all' });
+    var bReload = el('button', { text: 'Reload', title: 'Reload the page with your changes applied from the start (needs Keep changes on refresh)' });
     var keepBox = el('input', { type: 'checkbox' });
     keepBox.checked = state.keep;
     var keepLbl = el('label', {}, [keepBox, el('span', { text: 'Keep changes on refresh' })]);
-    foot.appendChild(bCopy); foot.appendChild(bRead); foot.appendChild(bReset); foot.appendChild(keepLbl);
+    foot.appendChild(bCopy); foot.appendChild(bRead); foot.appendChild(bReset); foot.appendChild(bReload); foot.appendChild(keepLbl);
     panelEl.appendChild(foot);
     statusEl = el('div', { class: 'status' });
     panelEl.appendChild(statusEl);
@@ -395,6 +396,10 @@
       setStatus(ok ? 'Copied ' + n + ' changed value' + (n === 1 ? '' : 's') + ' across ' + Object.keys(c).length + ' mode(s).' : 'Could not copy; check the browser console.');
       if (!ok) console.log(changesJson());
     }); };
+    bReload.onclick = function () {
+      if (!state.keep) { setStatus('Tick “Keep changes on refresh” first, or the reload will lose your changes.'); return; }
+      persist(); loc.reload();
+    };
     keepBox.onchange = function () {
       state.keep = keepBox.checked;
       lsSet(KEY_KEEP, state.keep ? '1' : '0');
@@ -490,6 +495,7 @@
         var key = targetMode();
         setOverride(v.prop, key, raw);
         row.className = 'row changed';
+        report(v, key, raw);
       }
       if (rng) {
         rng.oninput = function () { num.value = rng.value; commit(formatValue(v, parseFloat(rng.value))); };
@@ -505,6 +511,14 @@
       x.onclick = function () { setOverride(v.prop, targetMode(), null); render(); };
       listEl.appendChild(row);
     });
+  }
+  // after a change, say what the page itself now reports for this variable
+  function report(v, key, raw) {
+    if (key !== currentMode()) { setStatus('Saved for ' + MODE[key].label + '. Resize the window to that mode to see it.'); return; }
+    var b = getComputedStyle(document.body).getPropertyValue(v.prop).trim();
+    var h = getComputedStyle(document.documentElement).getPropertyValue(v.prop).trim();
+    setStatus(label(v) + ': panel ' + raw + ' · body ' + (b || 'none') + ' · html ' + (h || 'none') +
+      '. If the page doesn’t change, a script probably reads it once at load: press Reload.');
   }
   function label(v) {
     var s = v.short.replace(/-(ms|s|px|vw|vh|pct|screens)$/i, '').replace(/-1-or-0$/i, '').replace(/[-_]+/g, ' ');
