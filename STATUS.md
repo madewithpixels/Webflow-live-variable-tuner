@@ -7,6 +7,18 @@
 - Look at the first draft on a staged site (steps below), and tell me what to change.
 - Commit when you want to: nothing is committed (the Cowork shell can't commit safely here).
 
+## 2 December 2026 (night, later still) — Claude (Cowork) with Michael — The real cause of "stays at 100%": the panel added units (R-003)
+- **Found:** I opened your staging page. The loader works and the panel finds 91 variables from Webflow's own stylesheet (so reading the stylesheet is fine; R-002 route recorded: stylesheet rules). Your folio variables are plain numbers used inside `calc()` (for example `(var(--folio-fold-height-vh) - 50) * 1vh`). The panel wrote `20vh` and `10%`, which makes the whole `calc()` invalid, so the page fell back to its default.
+- **Checked live:** on the staging page, a unitless value gave a valid result and the same value with `vh` made the property invalid.
+- **Fixed:** the panel now takes the unit from the variable's published value, never from its name; a plain-number variable stays a plain number. Saved changes use a new storage key, so the bad values from the first draft are ignored.
+- **Not checked:** the slider end to end after the fix (the folio effect only shows once you scroll to the folio wall). Needs the new commit pushed and the loader's commit updated.
+
+## 2 December 2026 (night, later) — Claude (Cowork) with Michael — Loader added to the madewithpixels site
+- **Changed:** the loader from `docs/loading.md` is now a registered inline script on the madewithpixels site, "TunerLoader" 0.0.1 (id `tunerloader`), applied in the site footer. The existing footer code and the one header script (MWPPerf) were not touched. It loads `src/tuner.js` from jsDelivr, pinned to commit `048240c`, and only on `*.webflow.io` with `?tune`.
+- **Checked how:** the pushed file was fetched from jsDelivr and is complete; the Webflow site's applied scripts list now shows the loader in the footer. **Not published**, so nothing has run on staging yet.
+- **Needs Michael:** publish the site to staging (webflow.io only), open `https://madewithpixels-dev.webflow.io/?tune`, and the panel should appear without pasting.
+- **To update:** push the new commit, then update the registered script's commit and version (or ask me) and publish.
+
 ## 2 December 2026 (night) — Claude (Cowork) with Michael — First test: folio sliders did nothing (R-003, R-008)
 - **What you saw:** on your staging site the folio row opacity and folio fold height sliders left the page at 100%. (You've since set the opacity to 100 in Webflow.)
 - **Likely cause:** your site's `MWP.tune` reads each variable from `<html>` (checked in the site-head snapshot of 25 November, line 98). My panel only overrode `<body>`, so a script reading `<html>` never saw the sliders. A script that reads once at load would also ignore live changes.

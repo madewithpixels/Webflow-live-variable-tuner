@@ -13,3 +13,6 @@ try{if(/\.webflow\.io$/.test(location.hostname)&&/[?&]tune(=|&|$)/.test(location
 Pin to a commit, not `@main`: jsDelivr caches branch names for hours. To take a new version, push the commit, then change the short commit in the loader and publish the site.
 
 To pick another collection than `tuning`, open the page with `?tune=<collection>`.
+
+## Where it is registered
+madewithpixels site (Webflow site ID `683cced100c63d0f60a847a3`): registered inline script `tunerloader` 0.0.1, applied in the site footer (2 December 2026). Currently pinned to `048240c`.

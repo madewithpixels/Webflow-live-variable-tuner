@@ -80,7 +80,7 @@
 
   // ---------- state ----------
   var PREFIX = '--_' + CFG.collection + '---';
-  var KEY_STATE = 'wftune:' + loc.hostname + ':' + CFG.collection;
+  var KEY_STATE = 'wftune:v2:' + loc.hostname + ':' + CFG.collection;   // v2: ignores values saved by the first draft, which added units
   var KEY_KEEP = 'wftune:keep';
   var state = {
     vars: [],            // {prop, short, unit}
@@ -269,15 +269,15 @@
     persist();
     apply();
   }
+  // The unit comes from the variable's own published value, never from its name.
+  // Webflow Number variables are plain numbers (often used inside calc(), where a unit
+  // would break the whole declaration); only Size variables carry a unit.
   function formatValue(v, n) {
-    var parsed = parseValue(shownValue(v.prop, targetMode()));
-    var u = parsed && parsed.u ? parsed.u : null;
-    if (u === null) {
-      var pubs = state.published[v.prop] || {};
-      for (var k in pubs) { var pp = parseValue(pubs[k]); if (pp && pp.u) { u = pp.u; break; } }
-    }
-    if (u === null) u = UNITS[v.unit].css;
-    return String(Math.round(n * 1000) / 1000) + u;
+    var tm = targetMode(), u = null, pubs = state.published[v.prop] || {};
+    var first = parseValue(pubs[tm]);
+    if (first) u = first.u;
+    if (u === null) for (var k in pubs) { var pp = parseValue(pubs[k]); if (pp) { u = pp.u; break; } }
+    return String(Math.round(n * 1000) / 1000) + (u || '');
   }
 
   // ---------- copy changes (R-005) ----------
